@@ -4,6 +4,18 @@ import { VitePWA } from "vite-plugin-pwa";
 // https://vitejs.dev/config/
 export default defineConfig({
   base: "/",
+  // Brave Shields "Aggressive" uncloaks sotf.th.gl's CNAME (GitHub Pages) and
+  // swaps every script from it for a noop. Scripts load from sotf-assets.th.gl
+  // instead: a Bunny pull zone (origin sotf.th.gl) answering A/AAAA, no CNAME.
+  // data-forge docs/BRAVE_DNS_RUNBOOK.md ("sotf.th.gl").
+  experimental: {
+    renderBuiltUrl(filename) {
+      if (filename.endsWith(".js")) {
+        return `https://sotf-assets.th.gl/${filename}`;
+      }
+      return undefined;
+    },
+  },
   build: {
     target: "esnext",
     outDir: "out",
@@ -20,6 +32,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: "inline",
       includeAssets: [
         "favicon.ico",
         "apple-touch-icon.png",
